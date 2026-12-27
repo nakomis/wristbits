@@ -1,0 +1,68 @@
+# Generate with `xcodegen generate`; the .xcodeproj and Info.plists are not committed.
+name: Wristbits
+options:
+  bundleIdPrefix: com.nakomis.wristbits
+  deploymentTarget:
+    watchOS: "26.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: 62YFUFBSFX
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  WristbitsKit:
+    path: WristbitsKit
+targets:
+  # Watch-only: there is no iPhone app.
+  Wristbits:
+    type: application
+    platform: watchOS
+    sources: [App]
+    dependencies:
+      - target: WristbitsWidgets
+      - package: WristbitsKit
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Wristbits
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKWatchOnly: true
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nakomis.wristbits
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  # Every complication lives here; add new ones to WristbitsWidgets.swift.
+  WristbitsWidgets:
+    type: app-extension
+    platform: watchOS
+    sources: [Widgets]
+    dependencies:
+      - package: WristbitsKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Wristbits
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nakomis.wristbits.widgets
+schemes:
+  Wristbits:
+    build:
+      targets:
+        Wristbits: all
+        WristbitsWidgets: all
+    run:
+      config: Debug
+    archive:
+      config: Release
