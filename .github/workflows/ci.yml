@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# On PRs, check out the post-merge state, so CI validates what will land on main.
+env:
+  CHECKOUT_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.sha }}
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: watch
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.CHECKOUT_REF }}
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Test
+        working-directory: watch/WristbitsKit
+        run: swift test
+      # Unsigned: installing on a watch needs Martin's signing identity.
+      - name: Build the app and its complications
+        run: |
+          xcodegen generate
+          xcodebuild -project Wristbits.xcodeproj -scheme Wristbits \
+            -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO build
